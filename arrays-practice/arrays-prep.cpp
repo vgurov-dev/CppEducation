@@ -7,8 +7,8 @@
     g++-15 -std=c++20 -Wall -Wextra -g -fsanitize=address,undefined arrays-prep.cpp -o prep
     ./prep
 
-  Все функции ниже — заготовки: сигнатура есть, тела нет (стоит заглушка).
-  Пока заглушки на месте, тесты в main будут писать FAIL — так и должно быть.
+  Задачи 3, 3b, 4 и 4b — заготовки: сигнатура есть, тела нет (стоит заглушка).
+  Пока заглушки на месте, их тесты в main будут писать FAIL — так и должно быть.
 
 --------------------------------------------------------------------------------
   ЧАСТЬ 1. ТЕОРИЯ (~20 минут) — проговори вслух каждый пункт
@@ -19,7 +19,7 @@
         (массив «распадается» в указатель). Чем это заменить? std::size — где работает?
   [ ] delete против delete[]. Зачем после освобождения ptr = nullptr?
   [ ] Утечка, двойной delete[], выход за границу — что скажет ASan?
-        (собери с -fsanitize=address и проверь в задачах 3 и 4 — concat и push)
+        (собери с -fsanitize=address и проверь в задачах 3/3b и 4/4b)
 
 --------------------------------------------------------------------------------
   ЧАСТЬ 2. ЗАДАЧИ — реши сам, от простого к сложному
@@ -29,6 +29,7 @@
   3. concat — новый массив из двух. Кто владеет результатом?
      concatCopy — то же самое через std::copy / std::copy_n.
   4. push с удвоением ёмкости. Главная задача: так устроен vector внутри.
+     pushCopy — то же самое через std::copy / std::copy_n.
 
 --------------------------------------------------------------------------------
   ЧАСТЬ 3. ЗАМЕТКИ МЕНТОРА
@@ -148,6 +149,14 @@ void push(int*& data, std::size_t& size, std::size_t& capacity, int value) {
     (void)data; (void)size; (void)capacity; (void)value;
 }
 
+// ---------------------------------------------------------------------------
+// Задача 4b. Тот же push, но копирование старого буфера через std::copy / std::copy_n
+// ---------------------------------------------------------------------------
+void pushCopy(int*& data, std::size_t& size, std::size_t& capacity, int value) {
+    // TODO: твоё решение
+    (void)data; (void)size; (void)capacity; (void)value;
+}
+
 // ===========================================================================
 // Тесты
 // ===========================================================================
@@ -243,6 +252,30 @@ int main() {
         check(size == 3 && capacity == 4, "третий push: 2 -> 4");
 
         for (int v = 4; v <= 10; ++v) push(data, size, capacity, v);
+        int expected[10] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+        check(size == 10 && capacity == 16, "10 элементов, ёмкость 16");
+        check(equal(data, expected, 10), "данные сохранились при росте");
+
+        delete[] data;
+        data = nullptr;
+    }
+
+    std::cout << "Задача 4b: pushCopy\n";
+    {
+        int* data = nullptr;
+        std::size_t size = 0;
+        std::size_t capacity = 0;
+
+        pushCopy(data, size, capacity, 1);
+        check(size == 1 && capacity == 1, "первый push: 0 -> 1");
+
+        pushCopy(data, size, capacity, 2);
+        check(size == 2 && capacity == 2, "второй push: 1 -> 2");
+
+        pushCopy(data, size, capacity, 3);
+        check(size == 3 && capacity == 4, "третий push: 2 -> 4");
+
+        for (int v = 4; v <= 10; ++v) pushCopy(data, size, capacity, v);
         int expected[10] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
         check(size == 10 && capacity == 16, "10 элементов, ёмкость 16");
         check(equal(data, expected, 10), "данные сохранились при росте");
