@@ -27,6 +27,7 @@
   1. Статистика по int a[10]: сумма, минимум, максимум, среднее.
   2. reverse(int* a, std::size_t n) — разворот на месте.
   3. concat — новый массив из двух. Кто владеет результатом?
+     concatCopy — то же самое через std::copy / std::copy_n.
   4. push с удвоением ёмкости. Главная задача: так устроен vector внутри.
 
 --------------------------------------------------------------------------------
@@ -60,6 +61,7 @@
 ================================================================================
 */
 
+#include <algorithm>
 #include <cstddef>
 #include <iostream>
 #include <climits>
@@ -121,6 +123,15 @@ void reverse(int* a, std::size_t n) {
 //   Возвращает НОВЫЙ массив длины na + nb. Вопрос: кто его удалит?
 // ---------------------------------------------------------------------------
 int* concat(const int* a, std::size_t na, const int* b, std::size_t nb) {
+    // TODO: твоё решение
+    (void)a; (void)na; (void)b; (void)nb;
+    return nullptr;
+}
+
+// ---------------------------------------------------------------------------
+// Задача 3b. Та же склейка, но через std::copy / std::copy_n из <algorithm>
+// ---------------------------------------------------------------------------
+int* concatCopy(const int* a, std::size_t na, const int* b, std::size_t nb) {
     // TODO: твоё решение
     (void)a; (void)na; (void)b; (void)nb;
     return nullptr;
@@ -198,6 +209,20 @@ int main() {
         delete[] r;  // владелец результата — вызывающий код
 
         int* r2 = concat(a, 3, nullptr, 0);
+        check(equal(r2, a, 3), "второй массив пустой");
+        delete[] r2;
+    }
+
+    std::cout << "Задача 3b: concatCopy\n";
+    {
+        int a[3] = {1, 2, 3};
+        int b[2] = {10, 20};
+        int expected[5] = {1, 2, 3, 10, 20};
+        int* r = concatCopy(a, 3, b, 2);
+        check(equal(r, expected, 5), "3 + 2 элемента");
+        delete[] r;  // владелец результата — вызывающий код
+
+        int* r2 = concatCopy(a, 3, nullptr, 0);
         check(equal(r2, a, 3), "второй массив пустой");
         delete[] r2;
     }
